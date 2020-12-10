@@ -160,7 +160,15 @@ class NonRenderableObject : public Object , public IUpdate
 
 ## 구 출력용 클래스.
 ```cpp
-
+class Sphere : public RenderableObject
+{	
+  public:
+	Sphere(FileManager* filepath);
+	virtual void shutDown() override;
+	virtual	void setPosition(float x, float y, float z);
+};
 ```
 
-![6주차 다이어그램](3DGAME/screenshot/6주차 다이어그램.PNG)
+
+
+
