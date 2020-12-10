@@ -128,17 +128,7 @@ public :
 
 그려지는 Object, 그려지지 않는 Object는 상속 관계를 추가하여 효과적으로 구현이 가능.
 
-## 공통적인 기능을 의미하는 함수들 인터페이스로 묶기.
-
-클래스 구조 추가.
-
-## 화면에 보여지지 않는 Object 클래스.
-
-## 구 출력용 클래스.
-
-Obj에서 로딩된 데이터 출력용 클래스.
-
-# render, update 부분을 인터페이스화 시킴.
+## render, update 부분을 인터페이스화 시킴.
 
 ```cpp
 class IRender
@@ -156,7 +146,7 @@ public:
 };
 ```
 
-# 화면에 보여지지 않는 Object 클래스.
+## 화면에 보여지지 않는 Object 클래스.
 
 ```cpp
 class NonRenderableObject : public Object , public IUpdate
@@ -167,8 +157,8 @@ class NonRenderableObject : public Object , public IUpdate
    
 };	
 ```
-![](https://m.blog.naver.com/PostView.nhn?blogId=chandong83&logNo=220812226888&proxyReferer=https:%2F%2Fwww.google.com%2F#)
-#구 출력용 클래스.
+
+## 구 출력용 클래스.
 ```cpp
 
 ```
