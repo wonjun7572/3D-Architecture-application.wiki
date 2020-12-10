@@ -70,12 +70,106 @@ int main()
  ModelMatrix_Cube = glm::translate(ModelMatrix_Cube, glm::vec3(0.0f, 3.0f, 0.0f)); 
  // 오브젝트 위치를 바꾸는 것 때문에 작성했던 코드 Main문에서 왜 사용했을까 바보같은 생각이었던 것 같다.
 
- While(true)
-{
- renderer->render(sphere, ModelMatrix_Human);			
- renderer->render(cube, ModelMatrix_Cube);
-}
+  while(true)
+ {                                                               
+  renderer->render(sphere, ModelMatrix_Human); //렌더러 객체를 통해 human draw		
+  renderer->render(cube, ModelMatrix_Cube); //렌더러 객체를 통해 cube draw
+ }
  
  ...
 }
 ```
+
+# 6주차
+
+## 클래스 구조 추가
+
+### 1. 공통적으로 사용되는 함수들의 인터페이스화
+
+공통적으로 사용되는 함수들이 있을 수 있음.
+
+같은 기능을 수행하는 함수들의 이름이 달라지지 않을 수 있도록 억제하는 효과.
+
+C++에서는 인터페이스를 문법적으로 지원하지 않으므로, 추상 클래스를 상속하는 방법을 사용한다.
+
+```cpp
+class ICleanUp
+{
+public :
+	virtual void shutDown() = 0;
+};
+
+class Object : public ICleanUp
+{
+public :
+	virtual void shutDown() override
+	{
+		//  Object 정리 코드.
+	}
+};
+
+class Renderer: public ICleanUp
+{
+public :
+	virtual void shutDown() override
+	{
+		// renderer 정리 코드.
+	}
+};
+```
+
+### 2. 기능 구분을 위한 상속
+
+### 예시 - 화면에 그려지지 않는 Object 기능 추가.
+
+현재의 구조에서 Object는 무조건 화면에 보여진다고 가정됨.
+
+화면에 보여지지 않을 수 있는 Object를 효과적으로 만들 수 없는 구조.
+
+그려지는 Object, 그려지지 않는 Object는 상속 관계를 추가하여 효과적으로 구현이 가능.
+
+## 공통적인 기능을 의미하는 함수들 인터페이스로 묶기.
+
+클래스 구조 추가.
+
+## 화면에 보여지지 않는 Object 클래스.
+
+## 구 출력용 클래스.
+
+Obj에서 로딩된 데이터 출력용 클래스.
+
+# render, update 부분을 인터페이스화 시킴.
+
+```cpp
+class IRender
+{
+public:
+	virtual void render() = 0;
+};
+```
+
+```cpp
+class IUpdate
+{
+public:
+	virtual void update() = 0;
+};
+```
+
+# 화면에 보여지지 않는 Object 클래스.
+
+```cpp
+class NonRenderableObject : public Object , public IUpdate
+{	
+
+ public:	
+    virtual void shutDown() override;	   
+   
+};	
+```
+![](https://m.blog.naver.com/PostView.nhn?blogId=chandong83&logNo=220812226888&proxyReferer=https:%2F%2Fwww.google.com%2F#)
+#구 출력용 클래스.
+```cpp
+
+```
+
