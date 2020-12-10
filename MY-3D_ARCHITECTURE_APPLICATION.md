@@ -163,4 +163,4 @@ class NonRenderableObject : public Object , public IUpdate
 
 ```
 
-![diagram](./3DGAME/screenshot/6주차 다이어그램.png)
+![6주차 다이어그램](./3DGAME/screenshot/6주차 다이어그램.png)
