@@ -36,6 +36,8 @@ int main()
 
 좌표설정이 가능하도록 구현(카메라 시점, 오브젝트 위치, 객체들마다 별도로.)
 
+## 내가 작성한 코드
+
 ```c++
 int main()
 {
@@ -74,5 +76,6 @@ int main()
  renderer->render(cube, ModelMatrix_Cube);
 }
  
+ ...
 }
 ```
