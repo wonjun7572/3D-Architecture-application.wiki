@@ -1,16 +1,16 @@
 3D게임아키텍처응용
 
-5주차
-기초 구조 실습
+##5주차
+##기초 구조 실습
 
-구조
+#구조
 
-FileManager
+#FileManager
 파일 로딩 전용 객체를 통한 텍스쳐 및 obj 파일 로딩 담당한다.
 로딩된 데이터는 Object를 통해 관리된다.
 
-Object
+#Object
 로딩된 파일 정보를 관리한다.
 
-Renderer
+#Renderer
 Object의 정보를 이용하여 화면에 출력하는 기능을 담당한다.
