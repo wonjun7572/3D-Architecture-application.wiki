@@ -168,7 +168,57 @@ class Sphere : public RenderableObject
 	virtual	void setPosition(float x, float y, float z);
 };
 ```
+이런식으로 구성
+
 ![6주차 다이어그램](https://user-images.githubusercontent.com/54612463/101731619-3da18880-3aff-11eb-9ad3-a5dea5f0dd49.PNG)
 
+# 비렌더링 오브젝트 로직
 
+화면에 렌더링 되지 않는 오브젝트의 로직이 처리될 수 있어야 함.
+
+현재는 오브젝트의 생성만 가능할 뿐 렌더링 되지 않는 오브젝트의 코드가 작동하지 않음.
+
+## 프레임 별 코드 처리
+
+화면에 그려지지 않는 객체도 매 프레임 처리되어야 할 코드가 존재할 수 있다.
+
+이러한 코드를 작동시키기 위해 렌더링과 별개로 Update를 수행하는 부분이 필요.
+
+```cpp
+NonRenderableObject* non_render_obj = new NonRenderableObject();
+
+while (true)
+{
+	renderer->update(sphere);
+}
+```
+
+# 오브젝트 렌더링 처리 방법 개선 및 공통함수 처리 방법 개선
+
+생성한 모든 객체들에 대해 모두 render()를 호출해주는 것은 버그 발생 가능성이 농후함.
+
+실수로 작성해주지 않으면 해당 오브젝트는 렌더링 되지 않을 것.
+
+렌더링을 담당하는 객체가 책임지고 렌더링을 해주는 것이 좋음.
+
+'렌더링'만 담당해준다.
+
+객체의 생성과 소멸까지 담당은 클래스의 역할을 오버하게 됨.
+
+객체가 사용한 데이터의 '정리'는 담당해주어도 문제 없을 것.
+
+렌더링에 관련된 내용에 한하여.
+
+```cpp
+RenderableObject* cube = new RenderableObject();
+renderer->addObject(cube);
+
+Sphere* sphere = new Sphere();
+renderer->addObject(sphere);
+
+while (true)
+{
+		renderer->render();
+}
+```
 
