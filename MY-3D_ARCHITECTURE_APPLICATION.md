@@ -168,7 +168,7 @@ class Sphere : public RenderableObject
 	virtual	void setPosition(float x, float y, float z);
 };
 ```
-
+![6주차 다이어그램](https://user-images.githubusercontent.com/54612463/101731619-3da18880-3aff-11eb-9ad3-a5dea5f0dd49.PNG)
 
 
 
