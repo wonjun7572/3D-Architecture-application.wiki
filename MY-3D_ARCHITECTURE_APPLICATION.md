@@ -172,8 +172,6 @@ class Sphere : public RenderableObject
 
 ![6주차 다이어그램](https://user-images.githubusercontent.com/54612463/101731619-3da18880-3aff-11eb-9ad3-a5dea5f0dd49.PNG)
 
-![Minseok](https://user-images.githubusercontent.com/54612463/102004912-712b1f80-3d58-11eb-9f50-9ded81f2049d.jpg)
-
 # 비렌더링 오브젝트 로직
 
 화면에 렌더링 되지 않는 오브젝트의 로직이 처리될 수 있어야 함.
