@@ -441,4 +441,287 @@ MVP = Projection * moveCameraPos * View * moveObjPos * To_World;
 
 물리나 서버, 게임로직 등의 특정 시스템 부분은 컴퓨터에 성능과 상관없이 동일하게 수행될 수 있어야 하므로 고정하는 편.
 
+##Time부분
 
+```cpp
+Time::Time()
+{
+	frame = 60;
+	count = 0;
+	QueryPerformanceFrequency(&_frameInfo);
+	QueryPerformanceCounter(&_prevFrameCounter);
+
+	// fps 60 = 1초.
+	_perFrame = (double)_frameInfo.QuadPart / frame;
+	std::cout << _perFrame << std::endl;
+}
+
+bool Time::IsFixedRendering()
+{
+	QueryPerformanceCounter(&_nowFrameCounter);
+	double time_distance = (double)_nowFrameCounter.QuadPart - (double)_prevFrameCounter.QuadPart;
+	if (time_distance > _perFrame)
+	{
+		_prevFrameCounter = _nowFrameCounter;
+
+		count++;
+		if(frame == count)
+		{
+			std::cout << "1SECOND" << std::endl;	
+			count = 0;
+		}
+
+		return true;
+	}
+	std::cout<<"Dis:"<<time_distance<<" Fps:" <<1/ (time_distance / (double)_frameInfo.QuadPart) << std::endl;
+	return false;
+} 
+```//교수님이 주신 부분을 통해 수정.
+
+그리고 position 바꾸는 부분 수정
+
+main문에는 
+```
+while(true)
+{
+   renderer->Clear();
+
+   if (time->IsFixedRendering())
+		{
+			renderer->update(earth);
+			renderer->update(moon);
+			renderer->update(non_render_obj);
+		}
+
+   renderer->render();
+}//이렇게 추가해줌
+```
+
+오브젝트 구조에 template을 적용.
+
+그려지는 오브젝트, 그려지지 않는 오브젝트 모두 포함.
+
+template 함수
+
+오브젝트 초기화를 위한 template
+
+예: init()
+
+오브젝트 렌더링을 위함.
+
+예: render()
+
+오브젝트의 업데이트를 위함.
+
+예: update()
+
+오브젝트의 소멸처리를 위함.
+
+예: shutDown()
+
+## Init
+```
+class IInit
+{
+public:
+	virtual void init() = 0;
+};
+```
+
+## Render
+```
+class IRender
+{
+public:
+	virtual void render() = 0;
+};
+```
+
+## Update
+```
+class IUpdate
+{
+public:
+	virtual void update() = 0;
+};
+
+```
+
+## Shutdown
+```
+class ICleanUp
+{
+public:
+	virtual void shutDown() = 0;
+};
+
+```
+
+## Renderer쪽 iterator를 사용해 바꿔주기
+
+```
+void Renderer::addRenderObject(RenderableObject* obj)
+{
+	renderObjList.push_back(obj);
+}
+
+void Renderer::addNonRenderObject(NonRenderableObject* obj)
+{
+	nonrenderObjList.push_back(obj);
+}
+
+int Renderer::init()
+{
+	if (!glfwInit())
+	{
+		fprintf(stderr, "Failed to initialize GLFW\n");
+		getchar();
+		return -1;
+	}
+
+	glfwWindowHint(GLFW_SAMPLES, 4);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+	window = glfwCreateWindow(1024, 768, "20161676 Choi_Won_Jun", NULL, NULL);
+	if (window == NULL) {
+		fprintf(stderr, "Failed to open GLFW window. If you have an Intel GPU, they are not 3.3 compatible. Try the 2.1 version of the tutorials.\n");
+		getchar();
+		glfwTerminate();
+		return -1;
+	}
+	glfwMakeContextCurrent(window);
+
+	glewExperimental = true;
+
+	if (glewInit() != GLEW_OK) {
+		fprintf(stderr, "Failed to initialize GLEW\n");
+		getchar();
+		glfwTerminate();
+		return -1;
+	}
+
+	glfwSetInputMode(window, GLFW_STICKY_KEYS, GL_TRUE);
+
+	glClearColor(0.0f, 0.0f, 0.4f, 0.0f);
+
+	// depth test
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LESS);
+
+	for (std::vector<RenderableObject*>::iterator it = renderObjList.begin(); it != renderObjList.end(); it++)
+	{
+		(*it)->init();
+	}
+
+	for (std::vector<NonRenderableObject*>::iterator it = nonrenderObjList.begin(); it != nonrenderObjList.end(); it++)
+	{
+		(*it)->init();
+	}
+
+}
+
+void Renderer::render()
+{
+	for (std::vector<RenderableObject*>::iterator it = renderObjList.begin(); it != renderObjList.end(); it++)
+	{
+		(*it)->render();
+	}
+
+	for (std::vector<NonRenderableObject*>::iterator it = nonrenderObjList.begin(); it != nonrenderObjList.end(); it++)
+	{
+		(*it)->render();
+	}
+}
+
+void Renderer::shutDown()
+{
+	glfwTerminate();
+	for (std::vector<RenderableObject*>::iterator it = renderObjList.begin(); it != renderObjList.end(); it++)
+	{
+		(*it)->shutDown();
+	}
+
+	for (std::vector<NonRenderableObject*>::iterator it = nonrenderObjList.begin(); it != nonrenderObjList.end(); it++)
+	{
+		(*it)->shutDown();
+	}
+}
+
+void Renderer::update()
+{
+	for (std::vector<RenderableObject*>::iterator it = renderObjList.begin(); it != renderObjList.end(); it++)
+	{
+		(*it)->update();
+	}
+
+	for (std::vector<NonRenderableObject*>::iterator it = nonrenderObjList.begin(); it != nonrenderObjList.end(); it++)
+	{
+		(*it)->update();
+	}
+}
+
+
+void Renderer::Clear()
+{
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
+void Renderer::Out()
+{
+	if (glfwGetKey(window , GLFW_KEY_ESCAPE) == GLFW_PRESS)
+	{
+		exit(0);
+	}
+	glfwSwapBuffers(window);
+	glfwPollEvents();
+}
+```
+
+## 깔끔하게 변한 main문
+
+```
+int main()
+{
+	FileManager* filemgr = FileManager::instance();
+
+	Time* time = Time::instance();
+	Renderer* renderer = Renderer::instance();
+
+	RenderableObject* render_obj = new RenderableObject();
+	NonRenderableObject* non_render_obj = new NonRenderableObject();
+
+	Sun* sun = new Sun();
+
+	renderer->init();
+
+	while (true)
+	{
+		renderer->Clear();
+
+		if (time->IsFixedRendering())
+		{
+			renderer->update();
+		}
+
+		renderer->render();
+
+		renderer->Out();
+	}
+
+
+	renderer->shutDown();
+
+
+	delete sun;
+	delete non_render_obj;
+
+	return 0;
+}
+```
+
+처음에는 코드가 정말 난잡하고 어떻게 해야할지 몰랐지만 하나씩 천천히 해보니까 완성되었음.
+
+게임은 떨어지는 공피하기 게임을 만들예정
