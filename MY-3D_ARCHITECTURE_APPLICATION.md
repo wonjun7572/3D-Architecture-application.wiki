@@ -299,4 +299,146 @@ while (true)
 } 
 ```
 
+# 중간
+
+main문
+```cpp
+int main()
+{	
+	FileManager* filemgr = FileManager::instance();
+	Renderer* renderer = Renderer::instance();
+	renderer->init();
+
+
+	RenderableObject* ground = new RenderableObject();
+	renderer->addObject(ground);
+
+
+	filemgr->loadObJ(
+		ground,
+		"ground.obj",
+		"skin.BMP",
+		"20161676_vs.shader",
+		"20161676_fs.shader"
+		);
+
+
+	Sphere* sun = new Sphere(filemgr);
+
+	renderer->addObject(sun);
+	
+        RenderableObject* earth = new RenderableObject();
+	renderer->addObject(earth);
+
+
+	filemgr->loadObJ(
+		earth,
+		"orb.obj",
+		"8k_earth.BMP",
+		"20161676_vs.shader",
+		"20161676_fs.shader"
+		);
+
+
+		RenderableObject* moon = new RenderableObject();
+		renderer->addObject(moon);
+
+
+		filemgr->loadObJ(
+			moon,
+			"orb.obj",
+			"8k_moon.BMP",
+		        "20161676_vs.shader",
+		        "20161676_fs.shader"
+	);
+
+
+	sun->setPosition(-2.0f, 5.0f, 0.0f);
+	earth->setPosition(2.0f, 5.0f, 0.0f);
+	moon->setPosition(0.0f, 3.0f, 0.0f);
+	ground->setPosition(0.0f, -10.0f, 0.0f);
+
+	sun->setMoving(true);
+	earth->setMoving(true);
+	moon->setMoving(true);
+	ground->setMoving(false);
+
+
+	NonRenderableObject* non_render_obj = new NonRenderableObject();
+
+        renderer->setCameraPos(0, 5, 13);	
+
+
+	while (true)
+	{
+          renderer->Clear();
+          renderer->update(non_render_obj);
+          renderer->render();
+	  renderer->Out();
+	}
+		
+	sun->shutDown();
+	renderer->shutDown();
+	moon->shutDown();
+	earth->shutDown();
+
+
+	delete moon;
+	delete earth;
+	delete sun;
+        delete non_render_obj;
+
+	return 0;
+}
+```
+
+우선적으로 밑에 그라운드 객체를 생성후 moon, earth, sun을 그려주고 객체들의 이동을 가능하게 했습니다. 
+setMoving이라는 함수를 통해서 움직입니다.
+그리고 키입력과 마우스입력을 통해 마우스를 통해 카메라의 시점을 바꿀수있게 만들었습니다.
+
+### 키입력 부분
+```cpp
+KeyInput::instance()->horizontalAngle += KeyInput::instance()->mouseSpeed * float(1024 / 2 - xpos);
+glm::mat4 ProjectionMatrix = KeyInput::instance()->getProjectionMatrix();
+glm::mat4 ViewMatrix = KeyInput::instance()->getViewMatrix();
+glm::mat4 ModelMatrix = glm::mat4(1.0);
+ModelMatrix = getPosition(ModelMatrix, src_obj);
+glm::mat4 Projection = glm::perspective(glm::radians(FoV), 4.0f / 3.0f, 0.1f, 100.0f); //마우스 시점변환부분
+glm::vec3 direction(
+cos(KeyInput::instance()->verticalAngle) * sin(KeyInput::instance()->horizontalAngle),
+sin(KeyInput::instance()->verticalAngle),
+cos(KeyInput::instance()->verticalAngle) * cos(KeyInput::instance()->horizontalAngle)
+);
+glm::vec3 right = glm::vec3(
+sin(KeyInput::instance()->horizontalAngle - 3.14f / 2.0f),
+0,
+cos(KeyInput::instance()->horizontalAngle - 3.14f / 2.0f)
+);
+glm::vec3 position = glm::vec3(0, 0, 5);
+glm::mat4 To_World = glm::mat4(1.0f);
+glm::mat4 MVP;
+if (src_obj->getMoving() == true)
+{
+MVP = ProjectionMatrix * moveCameraPos * ViewMatrix * moveObjPos * ModelMatrix;
+}
+else
+{
+MVP = Projection * moveCameraPos * View * moveObjPos * To_World;
+}
+```
+//getmoving 이 true이면 키보드 입력을 받음 main문에서 setmoving으로 true,false 지정해주면됨.
+## 고정, 가변 프레임
+
+### 가변 프레임
+
+컴퓨터의 성능이나 기타 필요에 따라 프레임이 변경되는 것을 의미한다.
+
+게임의 모든 코드가 가변 프레임이면 빠른 컴퓨터와 느린 컴퓨터에서의 게임 진행 속도가 달라질 수 있다.
+
+### 고정 프레임
+
+프레임을 1초에 N회로 고정하는 것을 의미한다.
+
+물리나 서버, 게임로직 등의 특정 시스템 부분은 컴퓨터에 성능과 상관없이 동일하게 수행될 수 있어야 하므로 고정하는 편.
+
 
