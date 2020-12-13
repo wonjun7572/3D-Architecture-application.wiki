@@ -476,9 +476,7 @@ bool Time::IsFixedRendering()
 	std::cout<<"Dis:"<<time_distance<<" Fps:" <<1/ (time_distance / (double)_frameInfo.QuadPart) << std::endl;
 	return false;
 } 
-```//교수님이 주신 부분을 통해 수정.
-
-그리고 position 바꾸는 부분 수정
+```
 
 main문에는 
 ```
@@ -520,7 +518,7 @@ template 함수
 예: shutDown()
 
 ## Init
-```
+```cpp
 class IInit
 {
 public:
@@ -529,7 +527,7 @@ public:
 ```
 
 ## Render
-```
+```cpp
 class IRender
 {
 public:
@@ -538,17 +536,16 @@ public:
 ```
 
 ## Update
-```
+```cpp
 class IUpdate
 {
 public:
 	virtual void update() = 0;
 };
-
 ```
 
 ## Shutdown
-```
+```cpp
 class ICleanUp
 {
 public:
@@ -559,7 +556,7 @@ public:
 
 ## Renderer쪽 iterator를 사용해 바꿔주기
 
-```
+```cpp
 void Renderer::addRenderObject(RenderableObject* obj)
 {
 	renderObjList.push_back(obj);
@@ -682,7 +679,7 @@ void Renderer::Out()
 
 ## 깔끔하게 변한 main문
 
-```
+```cpp
 int main()
 {
 	FileManager* filemgr = FileManager::instance();
